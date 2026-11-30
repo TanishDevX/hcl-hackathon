@@ -6,6 +6,7 @@ Figures and answers are shown only after their quote has been found on the cited
 
 - [flow.md](flow.md): how a page becomes a chart bar or a cited answer
 - [decision.md](decision.md): why it is built this way
+- [architecture.md](architecture.md): components, data and services
 
 ## Run
 
@@ -42,6 +43,7 @@ Official annual-report PDFs, stored in `reports/`.
 
 ```
 flow.md, decision.md        how it works, and why
+architecture.md             components, data and services
 app.py                      Streamlit app: Chart tab and Ask tab
 run.py                      one command: index, extract, open the app
 report_comparator/
@@ -113,4 +115,10 @@ retrieval evaluation against the gold set, and runs on the three real reports.
 
 ## Team contributions
 
-_To be written by each member (three sentences each)._
+The work follows the three stages of the [process](flow.md).
+
+**Ravindra Prajapat [123103087]: ingest and retrieval.** Responsible for ingestion, where PyMuPDF reads the three annual reports page by page and keeps one chunk per page, so every citation maps to a single page. Responsible for indexing, where each page is embedded with Qwen3 into ChromaDB and also indexed for BM25 keyword search. Responsible for search, which fuses both rankings (RRF) one company at a time and passes the best pages to the chart and question paths.
+
+**Tanish [123108004]: model extraction and verification.** Responsible for metric extraction, where gpt-oss on Groq reads the retrieved pages and returns each company's figures with a supporting quote. Responsible for question answering, which turns away off-topic questions and otherwise answers from the retrieved pages with quotes. Responsible for the shared verifier, which checks that each quote is on its cited page and each number is in a quote, so anything unproven becomes "not disclosed" or "Not found in the reports."
+
+**Mohit Meena [123108035]: metrics, chart and app.** Responsible for normalisation, which checks units and fiscal year and writes the figures to `metrics.csv`, with money in INR crore. Responsible for the Chart tab, which compares the three companies and shows the source page on each bar and on hover. Responsible for the Ask tab in the Streamlit app, which shows each answer with company, report, page and quote, or the refusal.
