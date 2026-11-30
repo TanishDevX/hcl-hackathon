@@ -122,6 +122,7 @@ def _build_citation(ch: dict, quote: str) -> dict:
         "company": ch["company"],
         "report": ch["report"],
         "fiscal_year": ch.get("fiscal_year", "FY2025-26"),
+        "pdf_file": ch["pdf_file"],
         "pdf_page": ch["pdf_page"],
         "printed_page": ch.get("printed_page"),
         "half": ch.get("half", ""),
