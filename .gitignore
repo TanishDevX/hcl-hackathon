@@ -1,7 +1,48 @@
+# Python
 .venv/
-.env
 __pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Plan & prompt files (excluded per request)
+plan.txt
+plan.v1.txt
+plan.v2.txt
+prompts/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Weaviate local data
 .weaviate/
 weaviate_data/
-*.pyc
+weaviate-data/
+
+# Model caches
+.cache/
+*.npy.tmp
+
+# macOS
 .DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# pytest / test cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs (keep logs/ directory but ignore OS junk)
+*.log

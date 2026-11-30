@@ -1,16 +1,43 @@
 {
   "company": "Infosys",
-  "metric": "revenue",
-  "label": "Revenue from Operations",
-  "value": null,
-  "unit": "INR crore",
-  "basis": "consolidated",
-  "period": "FY2025-26",
-  "printed_page": null,
-  "pdf_page": null,
-  "evidence_line": null,
-  "verified": false,
-  "entered_by": null,
-  "checked_by": null,
-  "notes": ""
+  "report": "Integrated Annual Report 2025-26",
+  "fiscal_year": "FY2025-26",
+  "facts": [
+    {
+      "metric": "revenue",
+      "value": 178650,
+      "unit": "INR crore",
+      "basis": "consolidated",
+      "period": "FY2025-26",
+      "as_of": "2026-03-31",
+      "definition": "Consolidated revenue from operations (Ind AS)",
+      "pdf_page": 288,
+      "printed_page": "318",
+      "half": "",
+      "evidence": "Revenue from operations\n2.18\n 1,78,650\n 1,62,990",
+      "value_as_printed": "1,78,650",
+      "entered_by": "A",
+      "checked_by": "",
+      "verified": false,
+      "note": "Consolidated Statement of Profit and Loss; also stated on PDF p.34 (printed p.64)"
+    },
+    {
+      "metric": "headcount",
+      "value": 328594,
+      "unit": "count",
+      "basis": "consolidated",
+      "period": "FY2025-26",
+      "as_of": "2026-03-31",
+      "definition": "Total Group employees as of March 31, 2026",
+      "pdf_page": 85,
+      "printed_page": "115",
+      "half": "",
+      "evidence": "As of March 31, 2026, the Group employed 3,28,594 employees,",
+      "value_as_printed": "3,28,594",
+      "entered_by": "A",
+      "checked_by": "",
+      "verified": false,
+      "note": "Also reported on PDF p.26L (printed p.48). Pending human cross-check by C"
+    }
+  ]
 }

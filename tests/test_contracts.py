@@ -24,9 +24,13 @@ REQUIRED_CITATION_KEYS = {
 }
 
 REQUIRED_FACTS_KEYS = {
-    "company", "metric", "label", "value", "unit", "basis",
-    "period", "printed_page", "pdf_page", "evidence_line",
-    "verified", "entered_by", "checked_by", "notes"
+    "company", "fiscal_year", "facts"
+}
+
+REQUIRED_FACT_ENTRY_KEYS = {
+    "metric", "value", "unit", "basis", "period",
+    "printed_page", "pdf_page", "evidence",
+    "verified", "entered_by", "checked_by",
 }
 
 
@@ -94,19 +98,26 @@ def test_facts_parses(facts_file):
 def test_facts_schema(facts_file):
     data = json.loads(facts_file.read_text())
     missing = REQUIRED_FACTS_KEYS - data.keys()
-    assert not missing, f"{facts_file.name} missing keys: {missing}"
+    assert not missing, f"{facts_file.name} missing top-level keys: {missing}"
+    assert isinstance(data["facts"], list), f"{facts_file.name}: 'facts' must be a list"
+    for entry in data["facts"]:
+        missing_entry = REQUIRED_FACT_ENTRY_KEYS - entry.keys()
+        assert not missing_entry, (
+            f"{facts_file.name} fact entry missing keys: {missing_entry}"
+        )
 
 
 @pytest.mark.parametrize("facts_file", FACTS_FILES, ids=[f.name for f in FACTS_FILES])
 def test_verified_requires_page(facts_file):
     data = json.loads(facts_file.read_text())
-    if data.get("verified"):
-        assert data.get("printed_page") is not None, (
-            f"{facts_file.name}: verified=true but printed_page is null"
-        )
-        assert data.get("pdf_page") is not None, (
-            f"{facts_file.name}: verified=true but pdf_page is null"
-        )
-        assert data.get("value") is not None, (
-            f"{facts_file.name}: verified=true but value is null"
-        )
+    for entry in data.get("facts", []):
+        if entry.get("verified"):
+            assert entry.get("printed_page") is not None, (
+                f"{facts_file.name}: verified=true but printed_page is null"
+            )
+            assert entry.get("pdf_page") is not None, (
+                f"{facts_file.name}: verified=true but pdf_page is null"
+            )
+            assert entry.get("value") is not None, (
+                f"{facts_file.name}: verified=true but value is null"
+            )

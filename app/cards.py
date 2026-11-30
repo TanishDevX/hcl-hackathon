@@ -39,14 +39,22 @@ COMPANY_COLORS = {
 
 
 def _load_facts_for_metric(metric: str) -> dict[str, dict]:
-    """Return {company: fact_dict} for the given metric from all facts/*.json files."""
+    """Return {company: fact_entry_dict} for the given metric from all facts/*.json files.
+    Supports both old flat schema and A's new array schema."""
     result = {}
     for company in config.COMPANIES:
         fname = config.FACTS_DIR / f"{company.lower()}.json"
         if fname.exists():
             try:
                 data = json.loads(fname.read_text())
-                if data.get("metric") == metric:
+                # A's schema: {"company": ..., "facts": [...]}
+                if "facts" in data and isinstance(data["facts"], list):
+                    for entry in data["facts"]:
+                        if entry.get("metric") == metric:
+                            result[company] = entry
+                            break
+                # Legacy flat schema: {"metric": ..., "value": ...}
+                elif data.get("metric") == metric:
                     result[company] = data
             except Exception:
                 pass

@@ -1,75 +1,87 @@
-# Annual Report Comparison — FY2025-26
+# HCL Hackathon — IT Annual Report Analyser
+**NIT Kurukshetra Hackathon | 30 Nov 2026 | Team: TanishDevX**
 
-## Project
+Compare the **FY 2025–26 Integrated Annual Reports** of **TCS**, **Infosys**, and **HCLTech**.
+- **R1:** Traceable comparison chart (Consolidated Ind AS, ₹ Crore) with exact PDF page citations on every bar.
+- **R2:** Grounded Q&A — answers only from the reports with citations, or `"Not found in the reports."` for unanswerable questions.
 
-Compare TCS, HCLTech, and Infosys FY2025-26 annual reports across key metrics.  
-Stack: PyMuPDF · Qwen3-Embedding-0.6B · Weaviate hybrid search · gpt-oss-120b · Streamlit + Plotly
+---
+
+## Source Register
+
+| Company | Report Title | FY | Source URL | Downloaded |
+|---|---|---|---|---|
+| **TCS** | Integrated Annual Report 2025-26 | FY 2025-26 | https://www.ar.tcs.com/files/TCS_Annual_Report_2025-26.pdf | 2026-11-30 |
+| **Infosys** | Integrated Annual Report 2025-26 | FY 2025-26 | https://www.infosys.com/investors/reports-filings/annual-report/annual/documents/infosys-ar-26.pdf | 2026-11-30 |
+| **HCLTech** | Integrated Annual Report 2025-26 | FY 2025-26 | https://www.hcltech.com/sites/default/files/document/open/annual-report/2026-09/annual-report-2025-26.pdf | 2026-11-30 |
 
 ---
 
 ## Run Steps
 
 ```bash
-# 1. Clone
-git clone <REPO_URL> && cd <repo>
+# 1. Create venv (Python 3.11 required)
+uv venv --python 3.11 .venv && source .venv/bin/activate
 
-# 2. Create venv
-uv venv --python 3.11 .venv
-# Windows:
-.venv\Scripts\activate
-# Linux/macOS:
-source .venv/bin/activate
-
-# 3. Install
+# 2. Install dependencies
 pip install -r requirements.txt
 
-# 4. Configure secrets
-cp .env.example .env
-# Edit .env — set LLM_BASE_URL, LLM_API_KEY, etc.
+# 3. Place PDFs in reports/
+#    TCS_26.pdf, INFOSYS_26.pdf, HCLTech_26.pdf
 
-# 5. Ingest PDFs (A's module)
-python -m ingest.ingest
+# 4. Build page-locked chunks
+python -m ingest.build_chunks
+# → data/chunks.jsonl  (2,919 chunks, deterministic SHA1)
+# → data/ingestion_report.md  (spot-checks per file)
 
-# 6. Run app
-streamlit run app/app.py
+# 5. Verify facts
+python -m ingest.check_facts
+# → data/facts_check.md
 
-# 7. Run tests
+# 6. Run tests
 pytest -q
+
+# 7. Launch app (once B's rag/ and C's app/ are complete)
+# streamlit run app/app.py
 ```
 
 ---
 
-## Source Register
+## Tech Stack
 
-| Document | Fiscal Year | URL | Download Date |
-|----------|-------------|-----|---------------|
-| TCS Annual Report 2025-26 | FY2025-26 | _ask human_ | _ask human_ |
-| Infosys Annual Report 2025-26 | FY2025-26 | _ask human_ | _ask human_ |
-| HCLTech Annual Report 2025-26 | FY2025-26 | _ask human_ | _ask human_ |
+| Layer | Choice | Why |
+|---|---|---|
+| PDF Parsing | PyMuPDF (`pymupdf`) + `sort=False` | Preserves 2–3 column reading order; avoids interleaving |
+| Normalisation | Custom `ingest/normalise.py` | Handles `₹`, `` ` ``, `H` glyphs; Indian/Western grouping; FY forms |
+| Retrieval | `rank_bm25` + Qwen3-Embedding-0.6B + Weaviate/numpy fallback | Hybrid BM25 + vector via RRF |
+| LLM | gpt-oss-120b (OpenAI-compatible) + extractive fallback | Quote-first JSON; Gate 1–6 refusal |
+| Charts | Plotly | Interactive bars with page-citation labels |
+| UI | Streamlit | Fast demo, `@st.cache_resource` |
+
+---
+
+## Work Split
+
+| Person | Role | Files |
+|---|---|---|
+| **A** | Ingestion, TCS & Infosys facts, Evaluation | `ingest/`, `facts/tcs.json`, `facts/infosys.json`, `eval/`, `tests/test_ingest.py` |
+| **B** | Embeddings, Weaviate, Retrieval, Gate, Answer | `rag/`, `data/embeddings.npy`, `data/manifest.json`, `tests/test_rag.py` |
+| **C** | Repo bootstrap, Streamlit UI, HCLTech facts, Docs | `app/`, `facts/hcltech.json`, `README.md`, `REPORT.md` |
 
 ---
 
 ## Evaluation
 
-Eval results will be in `eval/results/summary.md` after A runs the eval harness.  
-Gate values: `GATE_COVERAGE=0.5`, `GATE_COS=0.45` (B calibrates in Iteration 2).
+*(To be completed in Iteration 2 — `eval/results/summary.md` committed after eval run.)*
 
 ---
 
 ## Failed Attempts
 
-See `logs/C.md`.
+See `logs/A.md`, `logs/B.md`, `logs/C.md`.
 
 ---
 
 ## Contributions
 
-- **A**: PDF ingestion, chunking, embedding, Weaviate indexing, eval harness, TCS/Infosys facts
-- **B**: Hybrid retrieval, LLM/extractive answer pipeline, gate calibration
-- **C**: Repo bootstrap, Streamlit UI (R1 cards + R2 Q&A), PDF viewer, HCLTech facts, README/REPORT
-
----
-
-## AI-Assistant Use
-
-See `logs/C.md`.
+*(3 sentences per member — to be completed by C at 18:10.)*

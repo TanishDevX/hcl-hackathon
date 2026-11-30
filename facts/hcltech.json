@@ -1,16 +1,43 @@
 {
   "company": "HCLTech",
-  "metric": "revenue",
-  "label": "Revenue from Operations",
-  "value": 130144,
-  "unit": "INR crore",
-  "basis": "consolidated",
-  "period": "FY2025-26",
-  "printed_page": "129",
-  "pdf_page": 129,
-  "evidence_line": "Revenue from operations  1,30,144  1,17,055  55,031  51,105",
-  "verified": false,
-  "entered_by": "C",
-  "checked_by": null,
-  "notes": "Found on PDF p.129 (consolidated statement summary) and confirmed on p.115-116. Value: 1,30,144 crore. Set verified=true only after A cross-checks."
+  "report": "Annual Report 2025-26",
+  "fiscal_year": "FY2025-26",
+  "facts": [
+    {
+      "metric": "revenue",
+      "value": 130144,
+      "unit": "INR crore",
+      "basis": "consolidated",
+      "period": "FY2025-26",
+      "as_of": "2026-03-31",
+      "definition": "Consolidated revenue from operations (Ind AS)",
+      "pdf_page": 129,
+      "printed_page": "129",
+      "half": "",
+      "evidence": "Revenue from operations  1,30,144  1,17,055  55,031  51,105",
+      "value_as_printed": "1,30,144",
+      "entered_by": "C",
+      "checked_by": "",
+      "verified": false,
+      "note": "Found on PDF p.129 consolidated summary and confirmed narrative on p.116. Set verified=true after A cross-checks."
+    },
+    {
+      "metric": "headcount",
+      "value": null,
+      "unit": "count",
+      "basis": "consolidated",
+      "period": "FY2025-26",
+      "as_of": "2026-03-31",
+      "definition": "",
+      "pdf_page": null,
+      "printed_page": null,
+      "half": "",
+      "evidence": "",
+      "value_as_printed": "",
+      "entered_by": "C",
+      "checked_by": "",
+      "verified": false,
+      "note": "Pending — C to fill in Iteration 2"
+    }
+  ]
 }

@@ -1,16 +1,43 @@
 {
   "company": "TCS",
-  "metric": "revenue",
-  "label": "Revenue from Operations",
-  "value": null,
-  "unit": "INR crore",
-  "basis": "consolidated",
-  "period": "FY2025-26",
-  "printed_page": null,
-  "pdf_page": null,
-  "evidence_line": null,
-  "verified": false,
-  "entered_by": null,
-  "checked_by": null,
-  "notes": ""
+  "report": "Integrated Annual Report 2025-26",
+  "fiscal_year": "FY2025-26",
+  "facts": [
+    {
+      "metric": "revenue",
+      "value": 267021,
+      "unit": "INR crore",
+      "basis": "consolidated",
+      "period": "FY2025-26",
+      "as_of": "2026-03-31",
+      "definition": "Consolidated revenue from operations (Ind AS)",
+      "pdf_page": 167,
+      "printed_page": "197",
+      "half": "",
+      "evidence": "Revenue from operations\n12\n2,67,021\n2,55,324",
+      "value_as_printed": "2,67,021",
+      "entered_by": "A",
+      "checked_by": "",
+      "verified": false,
+      "note": "Consolidated Statement of Profit and Loss; also stated on PDF p.36 (printed p.66)"
+    },
+    {
+      "metric": "headcount",
+      "value": 584519,
+      "unit": "count",
+      "basis": "consolidated",
+      "period": "FY2025-26",
+      "as_of": "2026-03-31",
+      "definition": "Total employees (Human Capital overview)",
+      "pdf_page": 25,
+      "printed_page": "46",
+      "half": "L",
+      "evidence": "Employees\n584,519",
+      "value_as_printed": "584,519",
+      "entered_by": "A",
+      "checked_by": "",
+      "verified": false,
+      "note": "Pending human cross-check by C"
+    }
+  ]
 }
