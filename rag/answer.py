@@ -1,84 +1,113 @@
-"""
-rag/answer.py — owned by B.
-Stub created by C during bootstrap. B will replace body with real LLM/extractive logic.
-
-Contract (§4.5):
-  answer(question, company_filter, use_llm) -> dict with keys:
-    not_found: bool
-    answer_text: str           # "" when not_found
-    citations: list[dict]      # [] when not_found
-      each citation: {chunk_id, company, pdf_file, printed_page, pdf_page, quote}
-    mode: str                  # "llm" | "extractive" | "stub" | "not_found"
-    gate_reason: str           # human-readable reason for refusal, "" otherwise
-    latency_s: float
-"""
+"""Public RAG entrypoint `answer()` and warm-up helper `warm()` (PLAN.md §4.5 + fix_B.md contract)."""
 
 from __future__ import annotations
+
+import logging
 import time
-import json
-from pathlib import Path
 from typing import Optional
 
-_SAMPLE_PATH = Path(__file__).parent.parent / "data" / "chunks.sample.jsonl"
+from ingest.normalise import normalise
+from rag.embed import get_model
+from rag.graph import get_graph
+from rag.retrieve import retrieve
+from rag.store import get_chunk, get_store
+
+logger = logging.getLogger(__name__)
 
 
-def _load_sample_chunk() -> dict:
+def _check_invariants(result: dict, raise_on_error: bool = True) -> None:
+    status = result["status"]
+    citations = result["citations"]
+    retrieved_ids = {h["chunk_id"] for h in result.get("retrieved", [])}
+
     try:
-        with open(_SAMPLE_PATH) as f:
-            return json.loads(f.readline())
-    except Exception:
-        return {
-            "chunk_id": "sample-0",
-            "company": "HCLTech",
-            "pdf_file": "HCLTech_26.pdf",
-            "printed_page": "1",
-            "pdf_page": 1,
-            "text": "Sample chunk text.",
-        }
+        if status == "not_found":
+            assert result["not_found"] is True
+            assert citations == [], "not_found status requires empty citations"
+            assert result["answer"] == "Not found in the reports.", "not_found must return exact refusal string"
+            assert result["answer_text"] == "", "not_found must have empty answer_text"
+        else:
+            assert result["not_found"] is False
+            assert len(citations) > 0, "answered status requires at least one citation"
+
+        for cit in citations:
+            cid = cit["chunk_id"]
+            assert cid in retrieved_ids, f"Citation chunk_id {cid} not in retrieved hits"
+            ch = get_chunk(cid)
+            assert ch is not None, f"Citation chunk_id {cid} not found in store"
+            assert cit["quote"] in ch["text"], f"Quote not verbatim in chunk {cid}"
+            assert normalise(cit["quote"]) in ch["text_norm"], f"Quote not in normalised chunk {cid}"
+    except AssertionError as exc:
+        if raise_on_error:
+            raise
+        logger.error("Answer invariant failed: %s", exc)
 
 
 def answer(
     question: str,
-    company_filter: Optional[str] = None,
+    company: Optional[str] = None,
     use_llm: bool = True,
+    *,
+    company_filter: Optional[str] = None,
+    raise_on_invariant: bool = True,
 ) -> dict:
-    """
-    Stub implementation.
-    - Returns not_found if question contains 'predict'.
-    - Otherwise returns a fixed answered dict with one citation from chunks.sample.jsonl.
-    B: replace body only; keep signature and all dict keys.
-    """
-    t0 = time.time()
+    """Answer a question strictly from FY2025-26 annual reports with citations or exact refusal.
 
-    # Refusal path
-    if "predict" in question.lower():
-        return {
-            "not_found": True,
-            "answer_text": "",
-            "citations": [],
-            "mode": "not_found",
-            "gate_reason": "Question asks for prediction/forecast; not in reports.",
-            "latency_s": round(time.time() - t0, 3),
+    Compatible with both C's UI/test_contracts (`company_filter`, `not_found`, `answer_text`,
+    `gate_reason`, `latency_s`) and fix_B (`company`, `status`, `answer`, `gate`, `retrieved`, `latency_ms`).
+    """
+    t0 = time.perf_counter()
+    effective_company = company_filter if company_filter is not None else company
+
+    graph = get_graph()
+    final_state = graph.invoke(
+        {
+            "question": question,
+            "company": effective_company,
+            "use_llm": use_llm,
         }
+    )
+    elapsed_s = time.perf_counter() - t0
+    latency_ms = round(elapsed_s * 1000.0, 2)
+    latency_s = round(elapsed_s, 3)
 
-    # Answered path (stub)
-    chunk = _load_sample_chunk()
-    citation = {
-        "chunk_id": chunk.get("chunk_id", "sample-0"),
-        "company":  chunk.get("company", "HCLTech"),
-        "pdf_file": chunk.get("pdf_file", "HCLTech_26.pdf"),
-        "printed_page": chunk.get("printed_page", "1"),
-        "pdf_page": chunk.get("pdf_page", 1),
-        "quote": chunk.get("text", "")[:200],
+    g = final_state["gate"]
+    is_not_found = final_state["status"] == "not_found"
+    draft_text = final_state["draft"]
+
+    result = {
+        # fix_B / IDE_B keys
+        "status": final_state["status"],
+        "answer": draft_text,
+        "citations": final_state["citations"],
+        "mode": final_state["mode"],
+        "gate": {
+            "passed": g["passed"],
+            "rule": g["rule"],
+            "reason": g["reason"],
+            "signals": g["signals"],
+        },
+        "retrieved": final_state.get("hits", []),
+        "latency_ms": latency_ms,
+        # PLAN.md §4.5 / app.py / test_contracts keys
+        "not_found": is_not_found,
+        "answer_text": "" if is_not_found else draft_text,
+        "gate_reason": g["reason"] if is_not_found else "",
+        "latency_s": latency_s,
     }
+    _check_invariants(result, raise_on_error=raise_on_invariant)
+    return result
+
+
+def warm() -> dict:
+    """Warm up store, embedding model (if vectors exist), LangGraph agent, and run one probe query."""
+    store = get_store()
+    if store.has_vectors:
+        get_model()
+    get_graph()
+    hits = retrieve("TCS revenue FY2025-26", company="TCS", k=2)
     return {
-        "not_found": False,
-        "answer_text": (
-            "[STUB] This is a placeholder answer. "
-            "B will replace this with real retrieval-augmented generation."
-        ),
-        "citations": [citation],
-        "mode": "stub",
-        "gate_reason": "",
-        "latency_s": round(time.time() - t0, 3),
+        "chunks": len(store.chunks),
+        "has_vectors": store.has_vectors,
+        "probe_hits": len(hits),
     }
