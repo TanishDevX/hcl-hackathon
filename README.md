@@ -4,34 +4,8 @@ Turns the three FY2025-26 annual reports into a page-cited comparison chart and 
 Figures and answers are shown only after their quote has been found on the cited page; otherwise the app says
 "not disclosed" or "Not found in the reports."
 
-## How it works
-
-```
-reports/*.pdf
-  -> retrieval/ingest.py        one chunk per PDF page
-  -> retrieval/index.py         Qwen3 embeddings               data/chroma/
-  -> retrieval/search.py        BM25 + vector, RRF, per company
-       |-- pipeline/extract_metrics.py (LLM) --\
-       |                          verification/ --> data/metrics.csv --> app.py Chart tab
-       \-- pipeline/answer.py (LLM) -----------/ \--> cited answer, or refusal --> app.py Ask tab
-```
-
-**Scope check (questions only).** Before any search, the model is asked, with the `SCOPE_SYSTEM` prompt in
-`report_comparator/pipeline/answer.py`, whether the question is financial or about something the three reports can contain. Anything else
-(weather, general knowledge, other companies, predictions, advice) is refused without searching.
-
-A question that mentions revenue, profit, earnings per share, headcount or attrition gets the chart's already
-verified source page placed first in its search results.
-
-If a quote skips the other columns of a table row, `verification/verify.py` accepts it only when nothing but table cells lies
-in between, and shows the page's own full span. A question whose quotes still fail is asked once more without
-those pages.
-
-Gate chain in `verification/verify.py` (both paths): retrieval score ≥ threshold → the model says it found it → each
-quote is on its cited page (failing ones are dropped) → at least one citation left and every stated number
-is inside a surviving quote. A failed question becomes "Not found in the reports."; a failed chart figure
-is drawn as "not disclosed". If the LLM cannot be reached, neither is claimed: the question reports the
-error and the figure stays "pending".
+- [flow.md](flow.md): how a page becomes a chart bar or a cited answer
+- [decision.md](decision.md): why it is built this way
 
 ## Run
 
@@ -43,8 +17,8 @@ cp .env.example .env            # paste your key from https://console.groq.com/k
 ```
 
 The first run downloads Qwen3-Embedding-0.6B (about 1.2 GB) and embeds every page; later runs reuse
-`data/chroma/`. Without a key the app still starts: search and the first refusal gate work, while chart figures
-show "not extracted yet" and questions report that the model is unavailable.
+`data/chroma/`. Without a key the app still starts and the chart shows the figures saved in
+`data/metrics_raw.json`; questions report that the model is unavailable.
 
 | Command | What it does |
 |---|---|
@@ -53,11 +27,6 @@ show "not extracted yet" and questions report that the model is unavailable.
 | `.venv/bin/python -m report_comparator.pipeline.extract_metrics [--force]` | refresh `data/metrics.csv` |
 | `.venv/bin/python -m report_comparator.evaluation [--llm [ids]]` | write `eval/results/summary.md`; a full `--llm` run uses much of a free-tier daily quota |
 | `.venv/bin/python -m pytest -q` | tests (no key or model needed) |
-
-The chart offers only metrics that are verified for all three companies. Questions that are not about the
-reports are turned away before any search. Questions about the tool itself (which companies, reports or year)
-are answered from its configuration, marked as not quoted from a report. A question comparing companies on a
-charted metric is answered from the chart's verified figures, with their pages.
 
 ## Source register
 
@@ -72,6 +41,7 @@ Official annual-report PDFs, stored in `reports/`.
 ## Project structure
 
 ```
+flow.md, decision.md        how it works, and why
 app.py                      Streamlit app: Chart tab and Ask tab
 run.py                      one command: index, extract, open the app
 report_comparator/
