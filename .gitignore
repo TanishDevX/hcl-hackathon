@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+.weaviate/
+weaviate_data/
+*.pyc
+.DS_Store

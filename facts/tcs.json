@@ -1,0 +1,16 @@
+{
+  "company": "TCS",
+  "metric": "revenue",
+  "label": "Revenue from Operations",
+  "value": null,
+  "unit": "INR crore",
+  "basis": "consolidated",
+  "period": "FY2025-26",
+  "printed_page": null,
+  "pdf_page": null,
+  "evidence_line": null,
+  "verified": false,
+  "entered_by": null,
+  "checked_by": null,
+  "notes": ""
+}

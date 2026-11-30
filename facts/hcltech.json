@@ -1,0 +1,16 @@
+{
+  "company": "HCLTech",
+  "metric": "revenue",
+  "label": "Revenue from Operations",
+  "value": 130144,
+  "unit": "INR crore",
+  "basis": "consolidated",
+  "period": "FY2025-26",
+  "printed_page": "129",
+  "pdf_page": 129,
+  "evidence_line": "Revenue from operations  1,30,144  1,17,055  55,031  51,105",
+  "verified": false,
+  "entered_by": "C",
+  "checked_by": null,
+  "notes": "Found on PDF p.129 (consolidated statement summary) and confirmed on p.115-116. Value: 1,30,144 crore. Set verified=true only after A cross-checks."
+}
